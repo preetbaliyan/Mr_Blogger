@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+
+{% load i18n %}
+
+{% block title %}
+  {% trans "Delete Blog" %}: {{ object.name }}
+{% endblock title %}
+{% block content %}
+  <div class="container mt-5">
+    <div class="row justify-content-center">
+      <div class="col-md-6">
+        <div class="card border-danger">
+          <div class="card-header bg-danger text-white">
+            <h4 class="mb-0">{% trans "Confirm Deletion" %}</h4>
+          </div>
+          <div class="card-body">
+            <p class="lead">
+              {% blocktrans with name=object.name %}
+              Are you sure you want to delete the blog post <strong>"{{ name }}"</strong>?
+            {% endblocktrans %}
+            </p>
+            <p class="text-muted small">
+              {% trans "This action cannot be undone. All content, views, and likes associated with this post will be permanently removed." %}
+            </p>
+          </div>
+          <div class="card-footer d-flex justify-content-between">
+            <!-- The Cancel button takes the user back to the detail page -->
+            <a href="{{ object.get_absolute_url }}" class="btn btn-secondary">{% trans "Cancel, keep it" %}</a>
+            <!-- The actual delete form -->
+            <form method="post">
+              {% csrf_token %}
+              <button type="submit" class="btn btn-danger">{% trans "Yes, delete permanently" %}</button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endblock content %}

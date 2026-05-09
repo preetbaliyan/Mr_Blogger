@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <article class="py-4">
+    <div class="d-flex justify-content-between align-items-start">
+      <h1>{{ blog_post.name }}</h1>
+      {% if request.user == blog_post.author %}
+        <div>
+          <a href="{% url 'blogs:update' blog_post.pk %}"
+             class="btn btn-outline-primary">Edit Post</a>
+          <a href="{% url 'blogs:delete' blog_post.pk %}"
+             class="btn btn-outline-danger">Delete</a>
+        </div>
+      {% endif %}
+    </div>
+    <p class="text-muted mb-4">
+      By <strong>{{ blog_post.author }}</strong> |
+      Published: {{ blog_post.created_at|date:"M d, Y" }}
+      {% if blog_post.updated_at|date:"YmdHi" != blog_post.created_at|date:"YmdHi" %}
+        | <span class="badge bg-light text-dark">Edited</span>
+      {% endif %}
+    </p>
+    <div class="my-3">
+      {% for tag in blog_post.tags.all %}
+        <span class="badge rounded-pill bg-info text-dark">#{{ tag.name }}</span>
+      {% endfor %}
+    </div>
+    <div class="content fs-5 leading-relaxed">{{ blog_post.content|linebreaks }}</div>
+    <hr class="my-5" />
+    <div class="d-flex align-items-center justify-content-between">
+      <div class="stats fs-5">
+        <span title="Views">👁️ {{ blog_post.view_count }}</span>
+        <span class="ms-4" title="Likes">❤️ {{ blog_post.total_likes }}</span>
+      </div>
+      <!-- Like Button Form -->
+      <form action="{% url 'blogs:like' blog_post.pk %}" method="post">
+        {% csrf_token %}
+        {% if request.user in blog_post.likes.all %}
+          <button type="submit" class="btn btn-danger">Unlike</button>
+        {% else %}
+          <button type="submit" class="btn btn-outline-danger">Like</button>
+        {% endif %}
+      </form>
+    </div>
+  </article>
+{% endblock content %}

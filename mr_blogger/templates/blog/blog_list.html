@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2>Trending Blogs</h2>
+    <a href="{% url 'blogs:create' %}" class="btn btn-primary">+ Create New Post</a>
+  </div>
+  <div class="list-group">
+    {% for blog in blog_list %}
+      <div class="list-group-item list-group-item-action flex-column align-items-start">
+        <div class="d-flex w-100 justify-content-between">
+          <a href="{{ blog.get_absolute_url }}" class="text-decoration-none">
+            <h5 class="mb-1 text-dark">{{ blog.name }}</h5>
+          </a>
+          <small class="text-muted">{{ blog.created_at|timesince }} ago</small>
+        </div>
+        <p class="mb-1 text-muted">{{ blog.content|truncatewords:20 }}</p>
+        <div class="d-flex justify-content-between align-items-center mt-2">
+          <small class="text-muted">👁️ {{ blog.view_count }} views | ❤️ {{ blog.total_likes }} likes</small>
+          {% if request.user == blog.author %}
+            <div>
+              <a href="{% url 'blogs:update' blog.pk %}"
+                 class="btn btn-sm btn-outline-secondary">Edit</a>
+              <a href="{% url 'blogs:delete' blog.pk %}"
+                 class="btn btn-sm btn-outline-danger">Delete</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    {% empty %}
+      <p>No blogs found.</p>
+    {% endfor %}
+  </div>
+  {% if is_paginated %}
+    <nav class="mt-4">
+      <ul class="pagination justify-content-center">
+        {% if page_obj.has_previous %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.previous_page_number }}">Previous</a>
+          </li>
+        {% endif %}
+        <li class="page-item disabled">
+          <span class="page-link">Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+        </li>
+        {% if page_obj.has_next %}
+          <li class="page-item">
+            <a class="page-link" href="?page={{ page_obj.next_page_number }}">Next</a>
+          </li>
+        {% endif %}
+      </ul>
+    </nav>
+  {% endif %}
+{% endblock content %}
